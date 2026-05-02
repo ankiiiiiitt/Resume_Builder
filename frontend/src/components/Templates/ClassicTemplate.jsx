@@ -46,7 +46,10 @@ const ClassicTemplate = ({ data }) => {
                 <span>{edu.degree}</span>
                 <span>{edu.startDate} - {edu.endDate}</span>
               </div>
-              <div>{edu.institution}</div>
+              <div>
+                {edu.institution}
+                {edu.percentage && <span> • {edu.percentage}</span>}
+              </div>
             </div>
           ))}
         </section>

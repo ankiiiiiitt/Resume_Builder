@@ -9,7 +9,10 @@ const initialResumeData = {
   education: [],
   experience: [],
   skills: [],
-  projects: []
+  projects: [],
+  certifications: [],
+  coCurricularActivities: [],
+  achievements: []
 };
 
 export const ResumeProvider = ({ children }) => {

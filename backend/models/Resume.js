@@ -15,6 +15,7 @@ const resumeSchema = new mongoose.Schema({
     degree: { type: String },
     startDate: { type: String },
     endDate: { type: String },
+    percentage: { type: String },
     description: { type: String }
   }],
   experience: [{
@@ -29,7 +30,15 @@ const resumeSchema = new mongoose.Schema({
     title: { type: String },
     link: { type: String },
     description: { type: String }
-  }]
+  }],
+  certifications: [{
+    title: { type: String },
+    platform: { type: String },
+    link: { type: String },
+    date: { type: String }
+  }],
+  coCurricularActivities: [{ type: String }],
+  achievements: [{ type: String }]
 }, { timestamps: true });
 
 module.exports = mongoose.model('Resume', resumeSchema);

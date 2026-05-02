@@ -69,7 +69,10 @@ const ModernTemplate = ({ data }) => {
                 <div key={i} style={{ marginBottom: '1rem' }}>
                   <h3 style={{ fontSize: '1rem', margin: '0 0 0.25rem 0', color: '#111827' }}>{edu.degree}</h3>
                   <div style={{ color: '#4b5563', fontSize: '0.9rem', marginBottom: '0.25rem' }}>{edu.institution}</div>
-                  <div style={{ color: '#6b7280', fontSize: '0.85rem' }}>{edu.startDate} - {edu.endDate}</div>
+                  <div style={{ color: '#6b7280', fontSize: '0.85rem' }}>
+                    {edu.startDate} - {edu.endDate}
+                    {edu.percentage && <span> • {edu.percentage}</span>}
+                  </div>
                 </div>
               ))}
             </section>
