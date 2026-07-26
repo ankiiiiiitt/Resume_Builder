@@ -36,7 +36,7 @@ const MultiStepForm = () => {
   };
 
   const handleSkillChange = (e) => {
-    const skills = e.target.value.split(',').map(s => s.trim());
+    const skills = e.target.value.split('\n').filter(line => line.trim() !== '');
     setResumeData({ ...resumeData, skills });
   };
 
@@ -57,13 +57,51 @@ const MultiStepForm = () => {
       } else if (section === 'personalInfo') {
         handleChange('personalInfo', 'summary', enhancedText);
       } else if (section === 'skills') {
-        const skillsArr = enhancedText.split(',').map(s => s.trim());
+        const separator = enhancedText.includes('\n') ? '\n' : ',';
+        const skillsArr = enhancedText.split(separator).map(s => s.trim()).filter(Boolean);
         setResumeData({ ...resumeData, skills: skillsArr });
       }
     } catch (error) {
       alert(error);
     } finally {
       setLoadingAI(null);
+    }
+  };
+
+  const makeSelectionBold = (inputId, section, field, index = null) => {
+    const textarea = document.getElementById(inputId);
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+
+    if (start !== end) {
+      const selectedText = text.substring(start, end);
+      const newText = text.substring(0, start) + `**${selectedText}**` + text.substring(end);
+      
+      if (index !== null) {
+        handleArrayChange(section, index, field, newText);
+      } else if (section === 'personalInfo') {
+        handleChange('personalInfo', field, newText);
+      }
+
+      setTimeout(() => {
+        textarea.focus();
+        textarea.setSelectionRange(start, end + 4);
+      }, 0);
+    } else {
+      const newText = text.substring(0, start) + '****' + text.substring(end);
+      if (index !== null) {
+        handleArrayChange(section, index, field, newText);
+      } else if (section === 'personalInfo') {
+        handleChange('personalInfo', field, newText);
+      }
+
+      setTimeout(() => {
+        textarea.focus();
+        textarea.setSelectionRange(start + 2, start + 2);
+      }, 0);
     }
   };
 
@@ -117,19 +155,38 @@ const MultiStepForm = () => {
               <input type="text" className="form-input" value={resumeData.personalInfo.address} onChange={e => handleChange('personalInfo', 'address', e.target.value)} />
             </div>
             <div className="form-group">
+              <label className="form-label">LinkedIn URL</label>
+              <input type="text" className="form-input" value={resumeData.personalInfo.linkedin || ''} onChange={e => handleChange('personalInfo', 'linkedin', e.target.value)} placeholder="e.g. linkedin.com/in/username" />
+            </div>
+            <div className="form-group">
+              <label className="form-label">GitHub URL</label>
+              <input type="text" className="form-input" value={resumeData.personalInfo.github || ''} onChange={e => handleChange('personalInfo', 'github', e.target.value)} placeholder="e.g. github.com/username" />
+            </div>
+            <div className="form-group">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                 <label className="form-label" style={{ marginBottom: 0 }}>Professional Summary</label>
-                <button 
-                  onClick={() => handleAIEnhance('summary', resumeData.personalInfo.summary, 'personalInfo')}
-                  className="btn btn-secondary btn-sm"
-                  disabled={loadingAI === 'personalInfo'}
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.75rem', padding: '0.2rem 0.5rem' }}
-                >
-                  {loadingAI === 'personalInfo' ? <Loader2 className="animate-spin" size={14} /> : <Sparkles size={14} />}
-                  AI Enhance
-                </button>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <button 
+                    type="button"
+                    onClick={() => makeSelectionBold('summary-input', 'personalInfo', 'summary')}
+                    className="btn btn-outline"
+                    style={{ padding: '0.2rem 0.5rem', fontSize: '0.75rem', fontWeight: 'bold', minWidth: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    title="Bold Selection"
+                  >
+                    B
+                  </button>
+                  <button 
+                    onClick={() => handleAIEnhance('summary', resumeData.personalInfo.summary, 'personalInfo')}
+                    className="btn btn-secondary btn-sm"
+                    disabled={loadingAI === 'personalInfo'}
+                    style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.75rem', padding: '0.2rem 0.5rem' }}
+                  >
+                    {loadingAI === 'personalInfo' ? <Loader2 className="animate-spin" size={14} /> : <Sparkles size={14} />}
+                    AI Enhance
+                  </button>
+                </div>
               </div>
-              <textarea className="form-input" value={resumeData.personalInfo.summary} onChange={e => handleChange('personalInfo', 'summary', e.target.value)} rows={4} placeholder="e.g. Dedicated software engineer with 5 years of experience..." />
+              <textarea id="summary-input" className="form-input" value={resumeData.personalInfo.summary} onChange={e => handleChange('personalInfo', 'summary', e.target.value)} rows={4} placeholder="e.g. Dedicated software engineer with 5 years of experience..." />
             </div>
           </div>
         )}
@@ -149,8 +206,21 @@ const MultiStepForm = () => {
                   <input type="text" placeholder="Start Date" className="form-input" value={exp.startDate} onChange={e => handleArrayChange('experience', index, 'startDate', e.target.value)} />
                   <input type="text" placeholder="End Date" className="form-input" value={exp.endDate} onChange={e => handleArrayChange('experience', index, 'endDate', e.target.value)} />
                 </div>
-                <div style={{ position: 'relative', marginTop: '0.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', marginBottom: '0.25rem' }}>
+                  <label className="form-label" style={{ fontSize: '0.875rem', marginBottom: 0 }}>Job Description</label>
+                  <button 
+                    type="button"
+                    onClick={() => makeSelectionBold(`exp-desc-${index}`, 'experience', 'description', index)}
+                    className="btn btn-outline"
+                    style={{ padding: '0.1rem 0.4rem', fontSize: '0.7rem', fontWeight: 'bold', minWidth: '22px', height: '22px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    title="Bold Selection"
+                  >
+                    B
+                  </button>
+                </div>
+                <div style={{ position: 'relative' }}>
                   <textarea 
+                    id={`exp-desc-${index}`}
                     placeholder="Job Description" 
                     className="form-input" 
                     value={exp.description} 
@@ -210,7 +280,7 @@ const MultiStepForm = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 className="form-section-title">Skills</h3>
               <button 
-                onClick={() => handleAIEnhance('skills', resumeData.skills.join(', '), 'skills')}
+                onClick={() => handleAIEnhance('skills', resumeData.skills.join('\n'), 'skills')}
                 className="btn btn-secondary btn-sm"
                 disabled={loadingAI === 'skills'}
                 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.75rem', padding: '0.2rem 0.5rem' }}
@@ -219,13 +289,13 @@ const MultiStepForm = () => {
                 AI Suggest
               </button>
             </div>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Enter skills separated by commas (,)</p>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Enter each category on a new line (e.g. Programming: Python, C++)</p>
             <textarea 
               className="form-input" 
-              value={resumeData.skills.join(', ')} 
+              value={resumeData.skills.join('\n')} 
               onChange={handleSkillChange}
-              placeholder="e.g. JavaScript, React, Node.js, Project Management"
-              rows={4}
+              placeholder="e.g. Programming: Python, C++&#10;Machine Learning: Machine Learning, Data Mining"
+              rows={6}
             />
           </div>
         )}
@@ -241,8 +311,22 @@ const MultiStepForm = () => {
                 </div>
                 <input type="text" placeholder="Project Title" className="form-input" style={{ marginTop: '0.5rem' }} value={proj.title} onChange={e => handleArrayChange('projects', index, 'title', e.target.value)} />
                 <input type="text" placeholder="Project Link" className="form-input" style={{ marginTop: '0.5rem' }} value={proj.link} onChange={e => handleArrayChange('projects', index, 'link', e.target.value)} />
-                <div style={{ position: 'relative', marginTop: '0.5rem' }}>
+                <input type="text" placeholder="Tech Stack (e.g. Python, Pandas, Scikit-learn)" className="form-input" style={{ marginTop: '0.5rem' }} value={proj.techStack || ''} onChange={e => handleArrayChange('projects', index, 'techStack', e.target.value)} />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', marginBottom: '0.25rem' }}>
+                  <label className="form-label" style={{ fontSize: '0.875rem', marginBottom: 0 }}>Project Description</label>
+                  <button 
+                    type="button"
+                    onClick={() => makeSelectionBold(`proj-desc-${index}`, 'projects', 'description', index)}
+                    className="btn btn-outline"
+                    style={{ padding: '0.1rem 0.4rem', fontSize: '0.7rem', fontWeight: 'bold', minWidth: '22px', height: '22px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    title="Bold Selection"
+                  >
+                    B
+                  </button>
+                </div>
+                <div style={{ position: 'relative' }}>
                   <textarea 
+                    id={`proj-desc-${index}`}
                     placeholder="Project Description" 
                     className="form-input" 
                     value={proj.description} 
@@ -271,7 +355,7 @@ const MultiStepForm = () => {
                 </div>
               </div>
             ))}
-            <button onClick={() => addArrayItem('projects', { title: '', link: '', description: '' })} className="btn btn-secondary">+ Add Project</button>
+            <button onClick={() => addArrayItem('projects', { title: '', link: '', description: '', techStack: '' })} className="btn btn-secondary">+ Add Project</button>
           </div>
         )}
 

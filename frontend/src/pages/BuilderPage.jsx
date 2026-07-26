@@ -40,7 +40,7 @@ const BuilderPage = () => {
     <div className="builder-layout">
       <div className="builder-sidebar">
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem', borderBottom: '1px solid var(--border-color)', background: 'var(--surface-color)' }}>
-          <button onClick={() => navigate('/dashboard')} className="btn btn-outline" style={{ padding: '0.4rem 0.8rem' }}>
+          <button onClick={() => navigate(user ? '/dashboard' : '/')} className="btn btn-outline" style={{ padding: '0.4rem 0.8rem' }}>
             <ArrowLeft size={16} /> Back
           </button>
           <div style={{ display: 'flex', gap: '0.5rem' }}>

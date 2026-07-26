@@ -221,7 +221,7 @@ textarea.form-input {
   max-width: 800px;
   min-height: 1056px; /* A4 Ratio */
   box-shadow: var(--shadow-lg);
-  padding: 2rem;
+  padding: 0;
 }
 
 /* Form Sections */

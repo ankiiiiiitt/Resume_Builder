@@ -27,14 +27,7 @@ function App() {
                 </ProtectedRoute>
               } 
             />
-            <Route 
-              path="/builder" 
-              element={
-                <ProtectedRoute>
-                  <BuilderPage />
-                </ProtectedRoute>
-              } 
-            />
+            <Route path="/builder" element={<BuilderPage />} />
           </Routes>
         </Router>
       </ResumeProvider>
