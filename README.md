@@ -53,4 +53,4 @@ A full-stack Resume Builder built with the MERN stack (MongoDB, Express, React, 
 ### 3. Usage
 Open http://localhost:5173 (or http://localhost:5174 as noted in your terminal) in your browser. Note: API runs on `http://localhost:5000` by default.
 
-Sign up for a new account, start building your resume using the live preview feature, and smoothly download it as a PDF!
+Log in to build your resume using the live preview feature and smoothly download it as a PDF!

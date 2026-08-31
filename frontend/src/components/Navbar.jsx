@@ -28,10 +28,7 @@ const Navbar = () => {
               </button>
             </>
           ) : (
-            <>
-              <Link to="/login" className="btn btn-outline">Log in</Link>
-              <Link to="/signup" className="btn btn-primary">Sign up</Link>
-            </>
+            <Link to="/login" className="btn btn-outline">Log in</Link>
           )}
         </div>
       </div>
